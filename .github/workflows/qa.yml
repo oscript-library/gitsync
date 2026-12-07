@@ -121,9 +121,14 @@ jobs:
         if: github.event_name == 'pull_request_target'
         env:
           SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}
+          SONAR_HOST: ${{ secrets.SONARQUBE_HOST }}
+          PR_KEY: ${{ github.event.pull_request.number }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_BASE: ${{ github.event.pull_request.base.ref }}
+          PR_REVISION: ${{ github.event.pull_request.head.sha }}
         run: sonar-scanner
-            -Dsonar.host.url=${{ secrets.SONARQUBE_HOST }}
-            -Dsonar.pullrequest.key=${{ github.event.pull_request.number }}
-            -Dsonar.pullrequest.branch=${{ github.event.pull_request.head.ref }}
-            -Dsonar.pullrequest.base=${{ github.event.pull_request.base.ref }}
-            -Dsonar.scm.revision=${{ github.event.pull_request.head.sha }}
+            -Dsonar.host.url="$SONAR_HOST"
+            -Dsonar.pullrequest.key="$PR_KEY"
+            -Dsonar.pullrequest.branch="$PR_BRANCH"
+            -Dsonar.pullrequest.base="$PR_BASE"
+            -Dsonar.scm.revision="$PR_REVISION"
