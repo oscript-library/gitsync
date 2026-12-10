@@ -84,7 +84,7 @@ jobs:
           sudo mkdir -p /var/1C/licenses
             
           # Запись лицензии в файл
-          echo "${{ secrets.ONEC_LICENSE }}" | sudo tee /var/1C/licenses/licence.lic > /dev/null
+          echo "$ONEC_LICENSE" | sudo tee /var/1C/licenses/licence.lic > /dev/null
               
           # Назначение прав
           sudo chmod 777 -R /var/1C/licenses
@@ -111,10 +111,13 @@ jobs:
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         env:
           SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}
+          SONAR_HOST: ${{ secrets.SONARQUBE_HOST }}
+          BRANCH_NAME: ${{ steps.extract_branch.outputs.branch }}
+          PACKAGE_VERSION: ${{ steps.extract_version.outputs.version }}
         run: sonar-scanner
-            -Dsonar.host.url=${{ secrets.SONARQUBE_HOST }}
-            -Dsonar.branch.name=${{ steps.extract_branch.outputs.branch }}
-            -Dsonar.projectVersion=${{ steps.extract_version.outputs.version }}
+            -Dsonar.host.url="$SONAR_HOST"
+            -Dsonar.branch.name="$BRANCH_NAME"
+            -Dsonar.projectVersion="$PACKAGE_VERSION"
 
       # https://docs.sonarqube.org/latest/analysis/pull-request/
       - name: Анализ в SonarQube (pull-request)

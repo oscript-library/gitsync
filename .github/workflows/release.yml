@@ -50,6 +50,6 @@ jobs:
 
       - name: Публикация в hub.oscript.io
         shell: bash
-        run: opm push -f ./${{ matrix.package_mask }} --token ${{ env.TOKEN }} -c stable
+        run: opm push -f ./${{ matrix.package_mask }} --token "$TOKEN" -c stable
         env:
           TOKEN: ${{ secrets.ACCESS_TOKEN }}
