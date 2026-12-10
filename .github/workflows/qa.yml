@@ -84,7 +84,7 @@ jobs:
           sudo mkdir -p /var/1C/licenses
             
           # Запись лицензии в файл
-          echo "${{ secrets.ONEC_LICENSE }}" | sudo tee /var/1C/licenses/licence.lic > /dev/null
+          echo "$ONEC_LICENSE" | sudo tee /var/1C/licenses/licence.lic > /dev/null
               
           # Назначение прав
           sudo chmod 777 -R /var/1C/licenses
@@ -111,19 +111,27 @@ jobs:
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         env:
           SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}
+          SONAR_HOST: ${{ secrets.SONARQUBE_HOST }}
+          BRANCH_NAME: ${{ steps.extract_branch.outputs.branch }}
+          PACKAGE_VERSION: ${{ steps.extract_version.outputs.version }}
         run: sonar-scanner
-            -Dsonar.host.url=${{ secrets.SONARQUBE_HOST }}
-            -Dsonar.branch.name=${{ steps.extract_branch.outputs.branch }}
-            -Dsonar.projectVersion=${{ steps.extract_version.outputs.version }}
+            -Dsonar.host.url="$SONAR_HOST"
+            -Dsonar.branch.name="$BRANCH_NAME"
+            -Dsonar.projectVersion="$PACKAGE_VERSION"
 
       # https://docs.sonarqube.org/latest/analysis/pull-request/
       - name: Анализ в SonarQube (pull-request)
         if: github.event_name == 'pull_request_target'
         env:
           SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}
+          SONAR_HOST: ${{ secrets.SONARQUBE_HOST }}
+          PR_KEY: ${{ github.event.pull_request.number }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_BASE: ${{ github.event.pull_request.base.ref }}
+          PR_REVISION: ${{ github.event.pull_request.head.sha }}
         run: sonar-scanner
-            -Dsonar.host.url=${{ secrets.SONARQUBE_HOST }}
-            -Dsonar.pullrequest.key=${{ github.event.pull_request.number }}
-            -Dsonar.pullrequest.branch=${{ github.event.pull_request.head.ref }}
-            -Dsonar.pullrequest.base=${{ github.event.pull_request.base.ref }}
-            -Dsonar.scm.revision=${{ github.event.pull_request.head.sha }}
+            -Dsonar.host.url="$SONAR_HOST"
+            -Dsonar.pullrequest.key="$PR_KEY"
+            -Dsonar.pullrequest.branch="$PR_BRANCH"
+            -Dsonar.pullrequest.base="$PR_BASE"
+            -Dsonar.scm.revision="$PR_REVISION"
